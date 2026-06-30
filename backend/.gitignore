@@ -1,0 +1,19 @@
+# Éléments critiques à exclure :
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+# JAMAIS committer .env (contient les mots de passe !)
+.env
+*.env
+# Node
+node_modules/
+frontend/build/
+frontend/dist/
+# IDE
+.vscode/settings.json
+.idea/
+# OS
+.DS_Store
+Thumbs.db
