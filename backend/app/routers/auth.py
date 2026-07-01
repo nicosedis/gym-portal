@@ -1,5 +1,6 @@
 # backend/app/routers/auth.py
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas.auth import UserCreate, UserLogin, Token, UserOut
@@ -48,6 +49,23 @@ def login(body: UserLogin, db: Session = Depends(get_db)):
             user.id, user.role),
         refresh_token = auth_svc.create_refresh_token(user.id)
     )
+
+@router.post("/token", response_model=Token)
+def login_form(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+):
+    """Endpoint OAuth2 form-data — utilisé par Swagger UI."""
+    user = auth_svc.get_user_by_email(db, form_data.username)
+    if not user or not auth_svc.verify_password(form_data.password, user.hashed_pwd):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants incorrects")
+    if not user.is_active:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Compte non validé")
+    return Token(
+        access_token  = auth_svc.create_access_token(user.id, user.role),
+        refresh_token = auth_svc.create_refresh_token(user.id)
+    )
+
 # ■■ Profil courant ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 @router.get('/me', response_model=UserOut)
 def me(current_user: User = Depends(get_current_user)):

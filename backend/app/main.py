@@ -2,7 +2,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.routers import auth # nouveau
+from app.routers import auth, rooms
+
 
 app = FastAPI(
     title=settings.app_name,
@@ -22,6 +23,9 @@ app.add_middleware(
 
 # Enregistrement du router auth
 app.include_router(auth.router, prefix='/auth', tags=['Authentification'])
+
+app.include_router(rooms.router,prefix='/rooms', tags=['Salles'])
+
 
 @app.get("/")
 def root():
